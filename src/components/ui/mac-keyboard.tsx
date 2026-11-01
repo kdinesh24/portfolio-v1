@@ -67,29 +67,45 @@ function CapsLockIndicator() {
 }
 
 /**
- * Vector Touch ID disc: concentric circles + radial gradients avoid stacked
- * HTML borders (which alias and show seams when zoomed).
+ * Touch ID sensor: a thin brushed-metal bezel ring around a flat, matte
+ * sapphire disc that sits slightly recessed in the keycap. Three layers only,
+ * so it reads as a real part instead of a stack of concentric rings.
  */
 function TouchIdSensorGraphic({ isDark }: { isDark: boolean }) {
   const uid = React.useId().replace(/:/g, "");
-  const L = {
-    g0: `tid0l-${uid}`,
-    g1: `tid1l-${uid}`,
-    g2: `tid2l-${uid}`,
-    g3: `tid3l-${uid}`,
-    g4: `tid4l-${uid}`,
-    gSh: `tid-shl-${uid}`,
-    gSpec: `tid-spl-${uid}`,
+  const id = {
+    bezel: `tid-bezel-${uid}`,
+    bezelInner: `tid-bezel-inner-${uid}`,
+    disc: `tid-disc-${uid}`,
+    recess: `tid-recess-${uid}`,
+    sheen: `tid-sheen-${uid}`,
   };
-  const D = {
-    g0: `tid0-${uid}`,
-    g1: `tid1-${uid}`,
-    g2: `tid2-${uid}`,
-    g3: `tid3-${uid}`,
-    g4: `tid4-${uid}`,
-    gSh: `tid-sh-${uid}`,
-    gSpec: `tid-sp-${uid}`,
-  };
+
+  const c = isDark
+    ? {
+        bezelA: "#6b6b70",
+        bezelB: "#1d1d1f",
+        bezelC: "#8d8d92",
+        innerA: "#2a2a2c",
+        innerB: "#0d0d0e",
+        discA: "#1b1b1d",
+        discB: "#0a0a0b",
+        discC: "#050505",
+        recessOpacity: 0.7,
+        sheenOpacity: 0.16,
+      }
+    : {
+        bezelA: "#ffffff",
+        bezelB: "#9c9ca1",
+        bezelC: "#f2f2f4",
+        innerA: "#e9e9ec",
+        innerB: "#b9b9be",
+        discA: "#d9d9dd",
+        discB: "#c3c3c8",
+        discC: "#b4b4b9",
+        recessOpacity: 0.22,
+        sheenOpacity: 0.5,
+      };
 
   return (
     <svg
@@ -101,120 +117,45 @@ function TouchIdSensorGraphic({ isDark }: { isDark: boolean }) {
       shapeRendering="geometricPrecision"
     >
       <defs>
-        {/* Light mode — airy graphite lens; center stays mid-gray (not black) — shadow kept very soft */}
-        <radialGradient id={L.g0} cx="50%" cy="34%" r="68%" fx="50%" fy="30%">
-          <stop offset="0%" stopColor="#c4c4c8" />
-          <stop offset="50%" stopColor="#d0d0d5" />
-          <stop offset="78%" stopColor="#e2e2e7" />
-          <stop offset="92%" stopColor="#efeff2" />
-          <stop offset="100%" stopColor="#f4f4f6" />
-        </radialGradient>
-        <radialGradient id={L.g1} cx="50%" cy="38%" r="56%" fx="50%" fy="34%">
-          <stop offset="0%" stopColor="#a8a8ae" />
-          <stop offset="35%" stopColor="#b4b4ba" />
-          <stop offset="58%" stopColor="#c4c4c8" />
-          <stop offset="82%" stopColor="#d6d6db" />
-          <stop offset="100%" stopColor="#e3e3e8" />
-        </radialGradient>
-        <radialGradient id={L.g2} cx="50%" cy="41%" r="44%">
-          <stop offset="0%" stopColor="#9a9a9f" />
-          <stop offset="38%" stopColor="#a5a5aa" />
-          <stop offset="62%" stopColor="#b6b6bc" />
-          <stop offset="100%" stopColor="#c7c7cc" />
-        </radialGradient>
-        <radialGradient id={L.g3} cx="50%" cy="44%" r="36%">
-          <stop offset="0%" stopColor="#8e8e93" />
-          <stop offset="45%" stopColor="#98989d" />
-          <stop offset="100%" stopColor="#a6a6ab" />
-        </radialGradient>
-        <radialGradient id={L.g4} cx="50%" cy="32%" r="38%" fx="50%" fy="28%">
-          <stop offset="0%" stopColor="#9c9ca1" />
-          <stop offset="40%" stopColor="#949499" />
-          <stop offset="72%" stopColor="#8e8e93" />
-          <stop offset="100%" stopColor="#98989d" />
-        </radialGradient>
-        <radialGradient id={L.gSh} cx="50%" cy="112%" r="72%">
-          <stop offset="0%" stopColor="#000000" stopOpacity="0" />
-          <stop offset="50%" stopColor="#000000" stopOpacity="0.045" />
-          <stop offset="100%" stopColor="#000000" stopOpacity="0.08" />
-        </radialGradient>
-        <linearGradient id={L.gSpec} x1="50%" y1="0%" x2="50%" y2="55%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.38" />
-          <stop offset="24%" stopColor="#ffffff" stopOpacity="0.14" />
-          <stop offset="50%" stopColor="#ffffff" stopOpacity="0" />
-          <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+        {/* Machined bezel — light catches top-left, falls off bottom-right, small return highlight */}
+        <linearGradient id={id.bezel} x1="18%" y1="8%" x2="82%" y2="92%">
+          <stop offset="0%" stopColor={c.bezelA} />
+          <stop offset="55%" stopColor={c.bezelB} />
+          <stop offset="100%" stopColor={c.bezelC} />
         </linearGradient>
-
-        {/* Dark mode — raised outer rim, space gray */}
-        <radialGradient id={D.g0} cx="50%" cy="34%" r="68%" fx="50%" fy="30%">
-          <stop offset="0%" stopColor="#383838" />
-          <stop offset="12%" stopColor="#2a2a2a" />
-          <stop offset="28%" stopColor="#1c1c1c" />
-          <stop offset="48%" stopColor="#141414" />
-          <stop offset="68%" stopColor="#0e0e0e" />
-          <stop offset="88%" stopColor="#080808" />
-          <stop offset="100%" stopColor="#050505" />
+        {/* Inner chamfer of the bezel — inverted so the ring has thickness */}
+        <linearGradient id={id.bezelInner} x1="18%" y1="8%" x2="82%" y2="92%">
+          <stop offset="0%" stopColor={c.innerB} />
+          <stop offset="60%" stopColor={c.innerA} />
+          <stop offset="100%" stopColor={c.innerB} />
+        </linearGradient>
+        {/* Matte disc — barely-there radial so it isn't a flat fill */}
+        <radialGradient id={id.disc} cx="50%" cy="38%" r="62%">
+          <stop offset="0%" stopColor={c.discA} />
+          <stop offset="70%" stopColor={c.discB} />
+          <stop offset="100%" stopColor={c.discC} />
         </radialGradient>
-        <radialGradient id={D.g1} cx="50%" cy="38%" r="56%" fx="50%" fy="34%">
-          <stop offset="0%" stopColor="#222222" />
-          <stop offset="22%" stopColor="#161616" />
-          <stop offset="48%" stopColor="#101010" />
-          <stop offset="72%" stopColor="#0b0b0b" />
-          <stop offset="100%" stopColor="#060606" />
+        {/* Recess shadow hugging the inside of the bezel */}
+        <radialGradient id={id.recess} cx="50%" cy="50%" r="50%">
+          <stop offset="78%" stopColor="#000000" stopOpacity="0" />
+          <stop
+            offset="100%"
+            stopColor="#000000"
+            stopOpacity={c.recessOpacity}
+          />
         </radialGradient>
-        <radialGradient id={D.g2} cx="50%" cy="41%" r="44%">
-          <stop offset="0%" stopColor="#181818" />
-          <stop offset="18%" stopColor="#121212" />
-          <stop offset="22%" stopColor="#0f0f0f" />
-          <stop offset="38%" stopColor="#141414" />
-          <stop offset="42%" stopColor="#0d0d0d" />
-          <stop offset="58%" stopColor="#111111" />
-          <stop offset="62%" stopColor="#0a0a0a" />
-          <stop offset="100%" stopColor="#070707" />
-        </radialGradient>
-        <radialGradient id={D.g3} cx="50%" cy="44%" r="36%">
-          <stop offset="0%" stopColor="#131313" />
-          <stop offset="50%" stopColor="#0c0c0c" />
-          <stop offset="100%" stopColor="#060606" />
-        </radialGradient>
-        <radialGradient id={D.g4} cx="50%" cy="32%" r="38%" fx="50%" fy="28%">
-          <stop offset="0%" stopColor="#1a1a1a" />
-          <stop offset="40%" stopColor="#0f0f0f" />
-          <stop offset="100%" stopColor="#090909" />
-        </radialGradient>
-        <radialGradient id={D.gSh} cx="50%" cy="112%" r="72%">
-          <stop offset="0%" stopColor="#000000" stopOpacity="0" />
-          <stop offset="45%" stopColor="#000000" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#000000" stopOpacity="0.55" />
-        </radialGradient>
-        <linearGradient id={D.gSpec} x1="50%" y1="0%" x2="50%" y2="55%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.11" />
-          <stop offset="18%" stopColor="#ffffff" stopOpacity="0.04" />
-          <stop offset="45%" stopColor="#ffffff" stopOpacity="0" />
-          <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+        {/* Soft specular across the top of the disc */}
+        <linearGradient id={id.sheen} x1="50%" y1="0%" x2="50%" y2="100%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity={c.sheenOpacity} />
+          <stop offset="42%" stopColor="#ffffff" stopOpacity="0" />
         </linearGradient>
       </defs>
-      {isDark ? (
-        <g>
-          <circle cx="50" cy="50" r="50" fill={`url(#${D.g0})`} />
-          <circle cx="50" cy="50" r="44.5" fill={`url(#${D.g1})`} />
-          <circle cx="50" cy="50" r="35" fill={`url(#${D.g2})`} />
-          <circle cx="50" cy="50" r="28" fill={`url(#${D.g3})`} />
-          <circle cx="50" cy="50" r="19" fill={`url(#${D.g4})`} />
-          <circle cx="50" cy="50" r="50" fill={`url(#${D.gSh})`} />
-          <circle cx="50" cy="50" r="50" fill={`url(#${D.gSpec})`} />
-        </g>
-      ) : (
-        <g>
-          <circle cx="50" cy="50" r="50" fill={`url(#${L.g0})`} />
-          <circle cx="50" cy="50" r="44.5" fill={`url(#${L.g1})`} />
-          <circle cx="50" cy="50" r="35" fill={`url(#${L.g2})`} />
-          <circle cx="50" cy="50" r="28" fill={`url(#${L.g3})`} />
-          <circle cx="50" cy="50" r="19" fill={`url(#${L.g4})`} />
-          <circle cx="50" cy="50" r="50" fill={`url(#${L.gSh})`} />
-          <circle cx="50" cy="50" r="50" fill={`url(#${L.gSpec})`} />
-        </g>
-      )}
+
+      <circle cx="50" cy="50" r="50" fill={`url(#${id.bezel})`} />
+      <circle cx="50" cy="50" r="45.5" fill={`url(#${id.bezelInner})`} />
+      <circle cx="50" cy="50" r="42" fill={`url(#${id.disc})`} />
+      <circle cx="50" cy="50" r="42" fill={`url(#${id.recess})`} />
+      <ellipse cx="50" cy="36" rx="30" ry="18" fill={`url(#${id.sheen})`} />
     </svg>
   );
 }
@@ -586,443 +527,466 @@ export function MacKeyboard({
           </div>
         ) : (
           <KeyboardViewportFit isDark={isDark} className={className} {...rest}>
-          {/* Row 1: Esc, F1-F12, Touch ID */}
-          <Row>
-            <MacKey
-              width={1.5}
-              keyCode="Escape"
-              className="text-[9px] items-start pl-2 sm:text-[10px] sm:pl-3"
-            >
-              esc
-            </MacKey>
-            <MacKey
-              width={1}
-              keyCode="F1"
-              icon={<SunDim {...fRowIconProps} />}
-              iconLabel="F1"
-            />
-            <MacKey
-              width={1}
-              keyCode="F2"
-              icon={<Sun {...fRowIconProps} />}
-              iconLabel="F2"
-            />
-            <MacKey
-              width={1}
-              keyCode="F3"
-              icon={<Browsers {...fRowIconProps} />}
-              iconLabel="F3"
-            />
-            <MacKey
-              width={1}
-              keyCode="F4"
-              icon={<MagnifyingGlass {...fRowIconProps} />}
-              iconLabel="F4"
-            />
-            <MacKey
-              width={1}
-              keyCode="F5"
-              icon={<Microphone {...fRowIconProps} />}
-              iconLabel="F5"
-            />
-            <MacKey
-              width={1}
-              keyCode="F6"
-              icon={<Moon {...fRowIconProps} />}
-              iconLabel="F6"
-            />
-            <MacKey
-              width={1}
-              keyCode="F7"
-              icon={<SkipBack {...fRowIconProps} />}
-              iconLabel="F7"
-            />
-            <MacKey
-              width={1}
-              keyCode="F8"
-              icon={<PlayPause {...fRowIconProps} />}
-              iconLabel="F8"
-            />
-            <MacKey
-              width={1}
-              keyCode="F9"
-              icon={<SkipForward {...fRowIconProps} />}
-              iconLabel="F9"
-            />
-            <MacKey
-              width={1}
-              keyCode="F10"
-              icon={<SpeakerSimpleSlash {...fRowIconProps} />}
-              iconLabel="F10"
-            />
-            <MacKey
-              width={1}
-              keyCode="F11"
-              icon={<SpeakerSimpleLow {...fRowIconProps} />}
-              iconLabel="F11"
-            />
-            <MacKey
-              width={1}
-              keyCode="F12"
-              icon={<SpeakerSimpleHigh {...fRowIconProps} />}
-              iconLabel="F12"
-            />
-            <MacKey
-              width={1}
-              className={cn(
-                "!rounded-[6px] p-[8%]",
-                isDark
-                  ? "!shadow-[inset_0_1px_0_rgba(255,255,255,0.07),inset_0_-1px_0_rgba(0,0,0,0.5)]"
-                  : "!shadow-[inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-1px_0_rgba(0,0,0,0.06)]",
-              )}
-              aria-label="Touch ID"
-            >
-              <div className="flex h-full min-h-0 w-full items-center justify-center">
-                <div className="aspect-square w-[max(22px,min(31px,54%))] transform-gpu [contain:paint]">
-                  <TouchIdSensorGraphic isDark={isDark} />
-                </div>
-              </div>
-            </MacKey>
-          </Row>
-
-          {/* Row 2: Numbers */}
-          <Row>
-            <MacKey width={1} label="`" subLabel="~" />
-            <MacKey width={1} label="1" subLabel="!" />
-            <MacKey width={1} label="2" subLabel="@" />
-            <MacKey width={1} label="3" subLabel="#" />
-            <MacKey width={1} label="4" subLabel="$" />
-            <MacKey width={1} label="5" subLabel="%" />
-            <MacKey width={1} label="6" subLabel="^" />
-            <MacKey width={1} label="7" subLabel="&" />
-            <MacKey width={1} label="8" subLabel="*" />
-            <MacKey width={1} label="9" subLabel="(" />
-            <MacKey width={1} label="0" subLabel=")" />
-            <MacKey width={1} label="-" subLabel="_" />
-            <MacKey width={1} label="=" subLabel="+" />
-            <MacKey
-              width={1.5}
-              className="items-end pr-1.5 text-[10px] sm:pr-2.5 sm:text-xs [&>span]:block [&>span]:w-full [&>span]:text-end"
-              label="delete"
-            />
-          </Row>
-
-          {/* Row 3: Tab */}
-          <Row>
-            <MacKey
-              width={1.5}
-              className="items-start pl-2 text-[10px] sm:pl-3 sm:text-xs"
-              label="tab"
-            />
-            <MacKey width={1} label="Q" />
-            <MacKey width={1} label="W" />
-            <MacKey width={1} label="E" />
-            <MacKey width={1} label="R" />
-            <MacKey width={1} label="T" />
-            <MacKey width={1} label="Y" />
-            <MacKey width={1} label="U" />
-            <MacKey width={1} label="I" />
-            <MacKey width={1} label="O" />
-            <MacKey width={1} label="P" />
-            <MacKey width={1} label="[" subLabel="{" />
-            <MacKey width={1} label="]" subLabel="}" />
-            <MacKey width={1} label="\" subLabel="|" />
-          </Row>
-
-          {/* Row 4: Caps */}
-          <Row>
-            <MacKey
-              width={1.75}
-              keyCode="CapsLock"
-              interactive
-              className={cn(
-                "relative items-start pl-2 pr-2 sm:pl-4 sm:pr-3",
-                modText,
-              )}
-            >
-              <CapsLockIndicator />
-              <span
-                className="z-10 mt-0.5 max-w-[calc(100%-0.5rem)] pl-4 text-[8px] leading-none tracking-tight whitespace-nowrap sm:max-w-none sm:pl-0 sm:text-[10px] sm:tracking-normal"
-                title="Caps lock"
+            {/* Row 1: Esc, F1-F12, Touch ID */}
+            <Row>
+              <MacKey
+                width={1.5}
+                keyCode="Escape"
+                className="text-[9px] items-start pl-2 sm:text-[10px] sm:pl-3"
               >
-                <span className="sm:hidden">caps</span>
-                <span className="hidden sm:inline">caps lock</span>
-              </span>
-            </MacKey>
-            <MacKey width={1} label="A" />
-            <MacKey width={1} label="S" />
-            <MacKey width={1} label="D" />
-            <MacKey width={1} label="F" />
-            <MacKey width={1} label="G" />
-            <MacKey width={1} label="H" />
-            <MacKey width={1} label="J" />
-            <MacKey width={1} label="K" />
-            <MacKey width={1} label="L" />
-            <MacKey width={1} label=";" subLabel=":" />
-            <MacKey width={1} label="'" subLabel='"' />
-            <MacKey
-              width={1.75}
-              className="items-end pr-1.5 text-[10px] sm:pr-2.5 sm:text-xs [&>span]:block [&>span]:w-full [&>span]:text-end"
-              label="return"
-            />
-          </Row>
+                esc
+              </MacKey>
+              <MacKey
+                width={1}
+                keyCode="F1"
+                icon={<SunDim {...fRowIconProps} />}
+                iconLabel="F1"
+              />
+              <MacKey
+                width={1}
+                keyCode="F2"
+                icon={<Sun {...fRowIconProps} />}
+                iconLabel="F2"
+              />
+              <MacKey
+                width={1}
+                keyCode="F3"
+                icon={<Browsers {...fRowIconProps} />}
+                iconLabel="F3"
+              />
+              <MacKey
+                width={1}
+                keyCode="F4"
+                icon={<MagnifyingGlass {...fRowIconProps} />}
+                iconLabel="F4"
+              />
+              <MacKey
+                width={1}
+                keyCode="F5"
+                icon={<Microphone {...fRowIconProps} />}
+                iconLabel="F5"
+              />
+              <MacKey
+                width={1}
+                keyCode="F6"
+                icon={<Moon {...fRowIconProps} />}
+                iconLabel="F6"
+              />
+              <MacKey
+                width={1}
+                keyCode="F7"
+                icon={<SkipBack {...fRowIconProps} />}
+                iconLabel="F7"
+              />
+              <MacKey
+                width={1}
+                keyCode="F8"
+                icon={<PlayPause {...fRowIconProps} />}
+                iconLabel="F8"
+              />
+              <MacKey
+                width={1}
+                keyCode="F9"
+                icon={<SkipForward {...fRowIconProps} />}
+                iconLabel="F9"
+              />
+              <MacKey
+                width={1}
+                keyCode="F10"
+                icon={<SpeakerSimpleSlash {...fRowIconProps} />}
+                iconLabel="F10"
+              />
+              <MacKey
+                width={1}
+                keyCode="F11"
+                icon={<SpeakerSimpleLow {...fRowIconProps} />}
+                iconLabel="F11"
+              />
+              <MacKey
+                width={1}
+                keyCode="F12"
+                icon={<SpeakerSimpleHigh {...fRowIconProps} />}
+                iconLabel="F12"
+              />
+              <MacKey
+                width={1}
+                className={cn(
+                  "!rounded-[6px] p-[8%]",
+                  isDark
+                    ? "!shadow-[inset_0_1px_0_rgba(255,255,255,0.07),inset_0_-1px_0_rgba(0,0,0,0.5)]"
+                    : "!shadow-[inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-1px_0_rgba(0,0,0,0.06)]",
+                )}
+                aria-label="Touch ID"
+              >
+                <div className="flex h-full min-h-0 w-full items-center justify-center">
+                  <div className="aspect-square w-[max(20px,min(28px,50%))] transform-gpu [contain:paint]">
+                    <TouchIdSensorGraphic isDark={isDark} />
+                  </div>
+                </div>
+              </MacKey>
+            </Row>
 
-          {/* Row 5: Shift */}
-          <Row>
-            <MacKey
-              width={2.25}
-              keyCode="ShiftLeft"
-              className="items-start pl-2 text-[10px] sm:pl-3 sm:text-xs"
-              label="shift"
-            />
-            <MacKey width={1} label="Z" />
-            <MacKey width={1} label="X" />
-            <MacKey width={1} label="C" />
-            <MacKey width={1} label="V" />
-            <MacKey width={1} label="B" />
-            <MacKey width={1} label="N" />
-            <MacKey width={1} label="M" />
-            <MacKey width={1} label="," subLabel="<" />
-            <MacKey width={1} label="." subLabel=">" />
-            <MacKey width={1} label="/" subLabel="?" />
-            <MacKey
-              width={2.25}
-              keyCode="ShiftRight"
-              className="items-end pr-1.5 text-[10px] sm:pr-2.5 sm:text-xs [&>span]:block [&>span]:w-full [&>span]:text-end"
-              label="shift"
-            />
-          </Row>
+            {/* Row 2: Numbers */}
+            <Row>
+              <MacKey width={1} label="`" subLabel="~" />
+              <MacKey width={1} label="1" subLabel="!" />
+              <MacKey width={1} label="2" subLabel="@" />
+              <MacKey width={1} label="3" subLabel="#" />
+              <MacKey width={1} label="4" subLabel="$" />
+              <MacKey width={1} label="5" subLabel="%" />
+              <MacKey width={1} label="6" subLabel="^" />
+              <MacKey width={1} label="7" subLabel="&" />
+              <MacKey width={1} label="8" subLabel="*" />
+              <MacKey width={1} label="9" subLabel="(" />
+              <MacKey width={1} label="0" subLabel=")" />
+              <MacKey width={1} label="-" subLabel="_" />
+              <MacKey width={1} label="=" subLabel="+" />
+              <MacKey
+                width={1.5}
+                className="items-end pr-1.5 text-[10px] sm:pr-2.5 sm:text-xs [&>span]:block [&>span]:w-full [&>span]:text-end"
+                label="delete"
+              />
+            </Row>
 
-          {/* Row 6: Bottom */}
-          <Row>
-            <MacKey
-              width={1}
-              className="relative items-center justify-center p-0"
-            >
-              <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center gap-0.5 py-1 sm:hidden">
+            {/* Row 3: Tab */}
+            <Row>
+              <MacKey
+                width={1.5}
+                className="items-start pl-2 text-[10px] sm:pl-3 sm:text-xs"
+                label="tab"
+              />
+              <MacKey width={1} label="Q" />
+              <MacKey width={1} label="W" />
+              <MacKey width={1} label="E" />
+              <MacKey width={1} label="R" />
+              <MacKey width={1} label="T" />
+              <MacKey width={1} label="Y" />
+              <MacKey width={1} label="U" />
+              <MacKey width={1} label="I" />
+              <MacKey width={1} label="O" />
+              <MacKey width={1} label="P" />
+              <MacKey width={1} label="[" subLabel="{" />
+              <MacKey width={1} label="]" subLabel="}" />
+              <MacKey width={1} label="\" subLabel="|" />
+            </Row>
+
+            {/* Row 4: Caps */}
+            <Row>
+              <MacKey
+                width={1.75}
+                keyCode="CapsLock"
+                interactive
+                className={cn(
+                  "relative items-start pl-2 pr-2 sm:pl-4 sm:pr-3",
+                  modText,
+                )}
+              >
+                <CapsLockIndicator />
+                <span
+                  className="z-10 mt-0.5 max-w-[calc(100%-0.5rem)] pl-4 text-[8px] leading-none tracking-tight whitespace-nowrap sm:max-w-none sm:pl-0 sm:text-[10px] sm:tracking-normal"
+                  title="Caps lock"
+                >
+                  <span className="sm:hidden">caps</span>
+                  <span className="hidden sm:inline">caps lock</span>
+                </span>
+              </MacKey>
+              <MacKey width={1} label="A" />
+              <MacKey width={1} label="S" />
+              <MacKey width={1} label="D" />
+              <MacKey width={1} label="F" />
+              <MacKey width={1} label="G" />
+              <MacKey width={1} label="H" />
+              <MacKey width={1} label="J" />
+              <MacKey width={1} label="K" />
+              <MacKey width={1} label="L" />
+              <MacKey width={1} label=";" subLabel=":" />
+              <MacKey width={1} label="'" subLabel='"' />
+              <MacKey
+                width={1.75}
+                className="items-end pr-1.5 text-[10px] sm:pr-2.5 sm:text-xs [&>span]:block [&>span]:w-full [&>span]:text-end"
+                label="return"
+              />
+            </Row>
+
+            {/* Row 5: Shift */}
+            <Row>
+              <MacKey
+                width={2.25}
+                keyCode="ShiftLeft"
+                className="items-start pl-2 text-[10px] sm:pl-3 sm:text-xs"
+                label="shift"
+              />
+              <MacKey width={1} label="Z" />
+              <MacKey width={1} label="X" />
+              <MacKey width={1} label="C" />
+              <MacKey width={1} label="V" />
+              <MacKey width={1} label="B" />
+              <MacKey width={1} label="N" />
+              <MacKey width={1} label="M" />
+              <MacKey width={1} label="," subLabel="<" />
+              <MacKey width={1} label="." subLabel=">" />
+              <MacKey width={1} label="/" subLabel="?" />
+              <MacKey
+                width={2.25}
+                keyCode="ShiftRight"
+                className="items-end pr-1.5 text-[10px] sm:pr-2.5 sm:text-xs [&>span]:block [&>span]:w-full [&>span]:text-end"
+                label="shift"
+              />
+            </Row>
+
+            {/* Row 6: Bottom */}
+            <Row>
+              <MacKey
+                width={1}
+                className="relative items-center justify-center p-0"
+              >
+                <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center gap-0.5 py-1 sm:hidden">
+                  <span
+                    className={cn(
+                      "text-[8px] font-normal leading-none",
+                      modText,
+                    )}
+                  >
+                    fn
+                  </span>
+                  <Globe className={cn("h-3.5 w-3.5 shrink-0", modText)} />
+                </div>
                 <span
                   className={cn(
-                    "text-[8px] font-normal leading-none",
+                    "pointer-events-none absolute top-1.5 right-2 z-10 hidden text-[10px] font-normal leading-none sm:block",
                     modText,
                   )}
                 >
                   fn
                 </span>
                 <Globe
-                  className={cn("h-3.5 w-3.5 shrink-0", modText)}
+                  className={cn(
+                    "pointer-events-none absolute bottom-2 left-2 hidden h-[18px] w-[18px] sm:block",
+                    modText,
+                  )}
                 />
-              </div>
-              <span
-                className={cn(
-                  "pointer-events-none absolute top-1.5 right-2 z-10 hidden text-[10px] font-normal leading-none sm:block",
-                  modText,
-                )}
+              </MacKey>
+              <MacKey
+                width={1}
+                keyCode="ControlLeft"
+                className="relative items-center justify-center p-0"
               >
-                fn
-              </span>
-              <Globe
-                className={cn(
-                  "pointer-events-none absolute bottom-2 left-2 hidden h-[18px] w-[18px] sm:block",
-                  modText,
-                )}
-              />
-            </MacKey>
-            <MacKey
-              width={1}
-              keyCode="ControlLeft"
-              className="relative items-center justify-center p-0"
-            >
-              <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center gap-0.5 py-1 sm:hidden">
-                <ChevronUp className={cn("h-3.5 w-3.5 shrink-0", modText)} />
-                <span className={cn(
-                  "text-center text-[7px] font-normal leading-none",
-                  modText,
-                )}>
-                  control
-                </span>
-              </div>
-              <ChevronUp
+                <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center gap-0.5 py-1 sm:hidden">
+                  <ChevronUp className={cn("h-3.5 w-3.5 shrink-0", modText)} />
+                  <span
+                    className={cn(
+                      "text-center text-[7px] font-normal leading-none",
+                      modText,
+                    )}
+                  >
+                    control
+                  </span>
+                </div>
+                <ChevronUp
                   className={cn(
                     "pointer-events-none absolute top-1.5 right-2 z-10 hidden h-[18px] w-[18px] sm:block",
                     modText,
                   )}
                 />
-              <span className={cn(
-                "pointer-events-none absolute bottom-2 left-1/2 hidden -translate-x-1/2 text-center text-[10px] font-normal leading-none whitespace-nowrap sm:block",
-                modText,
-              )}>
-                control
-              </span>
-            </MacKey>
-            <MacKey
-              width={1.25}
-              keyCode="AltLeft"
-              className="relative items-center justify-center p-0"
-            >
-              <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center gap-0.5 py-1 sm:hidden">
+                <span
+                  className={cn(
+                    "pointer-events-none absolute bottom-2 left-1/2 hidden -translate-x-1/2 text-center text-[10px] font-normal leading-none whitespace-nowrap sm:block",
+                    modText,
+                  )}
+                >
+                  control
+                </span>
+              </MacKey>
+              <MacKey
+                width={1.25}
+                keyCode="AltLeft"
+                className="relative items-center justify-center p-0"
+              >
+                <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center gap-0.5 py-1 sm:hidden">
+                  <Option
+                    aria-hidden
+                    className={cn("h-3.5 w-3.5 shrink-0", modText)}
+                  />
+                  <span
+                    className={cn(
+                      "text-center text-[7px] font-normal leading-none",
+                      modText,
+                    )}
+                  >
+                    option
+                  </span>
+                </div>
                 <Option
                   aria-hidden
-                  className={cn("h-3.5 w-3.5 shrink-0", modText)}
+                  className={cn(
+                    "pointer-events-none absolute top-1.5 right-2 z-10 hidden h-[18px] w-[18px] sm:block",
+                    modText,
+                  )}
                 />
-                <span className={cn(
-                  "text-center text-[7px] font-normal leading-none",
-                  modText,
-                )}>
+                <span
+                  className={cn(
+                    "pointer-events-none absolute bottom-2 left-1/2 hidden -translate-x-1/2 text-center text-[10px] font-normal leading-none whitespace-nowrap sm:block",
+                    modText,
+                  )}
+                >
                   option
                 </span>
-              </div>
-              <Option
-                aria-hidden
-                className={cn(
-                  "pointer-events-none absolute top-1.5 right-2 z-10 hidden h-[18px] w-[18px] sm:block",
-                  modText,
-                )}
-              />
-              <span className={cn(
-                "pointer-events-none absolute bottom-2 left-1/2 hidden -translate-x-1/2 text-center text-[10px] font-normal leading-none whitespace-nowrap sm:block",
-                modText,
-              )}>
-                option
-              </span>
-            </MacKey>
-            <MacKey
-              width={1.5}
-              keyCode="MetaLeft"
-              className="relative items-center justify-center p-0"
-            >
-              <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center gap-0.5 py-1 sm:hidden">
+              </MacKey>
+              <MacKey
+                width={1.5}
+                keyCode="MetaLeft"
+                className="relative items-center justify-center p-0"
+              >
+                <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center gap-0.5 py-1 sm:hidden">
+                  <Command
+                    aria-hidden
+                    className={cn("h-3.5 w-3.5 shrink-0", modText)}
+                  />
+                  <span
+                    className={cn(
+                      "text-center text-[7px] font-bold leading-none",
+                      modText,
+                    )}
+                  >
+                    command
+                  </span>
+                </div>
                 <Command
                   aria-hidden
-                  className={cn("h-3.5 w-3.5 shrink-0", modText)}
+                  className={cn(
+                    "pointer-events-none absolute top-1.5 right-2 z-10 hidden h-[18px] w-[18px] sm:block",
+                    modText,
+                  )}
                 />
-                <span className={cn(
-                  "text-center text-[7px] font-bold leading-none",
-                  modText,
-                )}>
+                <span
+                  className={cn(
+                    "pointer-events-none absolute bottom-2 left-1/2 hidden -translate-x-1/2 text-center text-[10px] font-bold leading-none whitespace-nowrap sm:block",
+                    modText,
+                  )}
+                >
                   command
                 </span>
-              </div>
-              <Command
-                aria-hidden
-                className={cn(
-                  "pointer-events-none absolute top-1.5 right-2 z-10 hidden h-[18px] w-[18px] sm:block",
-                  modText,
-                )}
+              </MacKey>
+              {/* Spacebar */}
+              <MacKey
+                width={4}
+                keyCode="Space"
+                interactive
+                aria-label="Space"
               />
-              <span className={cn(
-                "pointer-events-none absolute bottom-2 left-1/2 hidden -translate-x-1/2 text-center text-[10px] font-bold leading-none whitespace-nowrap sm:block",
-                modText,
-              )}>
-                command
-              </span>
-            </MacKey>
-            {/* Spacebar */}
-            <MacKey width={4} keyCode="Space" interactive aria-label="Space" />
-            <MacKey
-              width={1.5}
-              keyCode="MetaRight"
-              className="relative items-center justify-center p-0"
-            >
-              <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center gap-0.5 py-1 sm:hidden">
+              <MacKey
+                width={1.5}
+                keyCode="MetaRight"
+                className="relative items-center justify-center p-0"
+              >
+                <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center gap-0.5 py-1 sm:hidden">
+                  <Command
+                    aria-hidden
+                    className={cn("h-3.5 w-3.5 shrink-0", modText)}
+                  />
+                  <span
+                    className={cn(
+                      "text-center text-[7px] font-bold leading-none",
+                      modText,
+                    )}
+                  >
+                    command
+                  </span>
+                </div>
                 <Command
                   aria-hidden
-                  className={cn("h-3.5 w-3.5 shrink-0", modText)}
+                  className={cn(
+                    "pointer-events-none absolute top-1.5 left-2 z-10 hidden h-[18px] w-[18px] sm:block",
+                    modText,
+                  )}
                 />
-                <span className={cn(
-                  "text-center text-[7px] font-bold leading-none",
-                  modText,
-                )}>
+                <span
+                  className={cn(
+                    "pointer-events-none absolute bottom-2 left-1/2 hidden -translate-x-1/2 text-center text-[10px] font-bold leading-none whitespace-nowrap sm:block",
+                    modText,
+                  )}
+                >
                   command
                 </span>
-              </div>
-              <Command
-                aria-hidden
-                className={cn(
-                  "pointer-events-none absolute top-1.5 left-2 z-10 hidden h-[18px] w-[18px] sm:block",
-                  modText,
-                )}
-              />
-              <span className={cn(
-                "pointer-events-none absolute bottom-2 left-1/2 hidden -translate-x-1/2 text-center text-[10px] font-bold leading-none whitespace-nowrap sm:block",
-                modText,
-              )}>
-                command
-              </span>
-            </MacKey>
-            <MacKey
-              width={1.25}
-              keyCode="AltRight"
-              className="relative items-center justify-center p-0"
-            >
-              <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center gap-0.5 py-1 sm:hidden">
+              </MacKey>
+              <MacKey
+                width={1.25}
+                keyCode="AltRight"
+                className="relative items-center justify-center p-0"
+              >
+                <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center gap-0.5 py-1 sm:hidden">
+                  <Option
+                    aria-hidden
+                    className={cn("h-3.5 w-3.5 shrink-0", modText)}
+                  />
+                  <span
+                    className={cn(
+                      "text-center text-[7px] font-normal leading-none",
+                      modText,
+                    )}
+                  >
+                    option
+                  </span>
+                </div>
                 <Option
                   aria-hidden
-                  className={cn("h-3.5 w-3.5 shrink-0", modText)}
+                  className={cn(
+                    "pointer-events-none absolute top-1.5 left-2 z-10 hidden h-[18px] w-[18px] sm:block",
+                    modText,
+                  )}
                 />
-                <span className={cn(
-                  "text-center text-[7px] font-normal leading-none",
-                  modText,
-                )}>
+                <span
+                  className={cn(
+                    "pointer-events-none absolute bottom-2 left-1/2 hidden -translate-x-1/2 text-center text-[10px] font-normal leading-none whitespace-nowrap sm:block",
+                    modText,
+                  )}
+                >
                   option
                 </span>
-              </div>
-              <Option
-                aria-hidden
-                className={cn(
-                  "pointer-events-none absolute top-1.5 left-2 z-10 hidden h-[18px] w-[18px] sm:block",
-                  modText,
-                )}
-              />
-              <span className={cn(
-                "pointer-events-none absolute bottom-2 left-1/2 hidden -translate-x-1/2 text-center text-[10px] font-normal leading-none whitespace-nowrap sm:block",
-                modText,
-              )}>
-                option
-              </span>
-            </MacKey>
+              </MacKey>
 
-            {/* Arrow keys */}
-            <div
-              style={{ flex: 3 }}
-              className="grid h-full grid-cols-3 items-end gap-1 pl-0.5 sm:gap-1.5"
-            >
-              <MacKey width={1} keyCode="ArrowLeft" className="h-full">
-                <ArrowLeft
-                  className={cn("h-3.5 w-3.5 sm:h-4 sm:w-4", arrowFg)}
-                />
-              </MacKey>
-              <div className="flex h-full min-h-0 flex-col gap-1 sm:gap-1.5">
-                <MacKey
-                  width={1}
-                  noAspectRatio
-                  keyCode="ArrowUp"
-                  style={{ flex: 1 }}
-                  className="!min-h-0 items-center justify-center p-0 !rounded-[4px]"
-                >
-                  <ArrowUp
-                    className={cn("h-2.5 w-2.5 sm:h-3 sm:w-3", arrowFg)}
+              {/* Arrow keys */}
+              <div
+                style={{ flex: 3 }}
+                className="grid h-full grid-cols-3 items-end gap-1 pl-0.5 sm:gap-1.5"
+              >
+                <MacKey width={1} keyCode="ArrowLeft" className="h-full">
+                  <ArrowLeft
+                    className={cn("h-3.5 w-3.5 sm:h-4 sm:w-4", arrowFg)}
                   />
                 </MacKey>
-                <MacKey
-                  width={1}
-                  noAspectRatio
-                  keyCode="ArrowDown"
-                  style={{ flex: 1 }}
-                  className="!min-h-0 items-center justify-center p-0 !rounded-[4px]"
-                >
-                  <ArrowDown
-                    className={cn("h-2.5 w-2.5 sm:h-3 sm:w-3", arrowFg)}
+                <div className="flex h-full min-h-0 flex-col gap-1 sm:gap-1.5">
+                  <MacKey
+                    width={1}
+                    noAspectRatio
+                    keyCode="ArrowUp"
+                    style={{ flex: 1 }}
+                    className="!min-h-0 items-center justify-center p-0 !rounded-[4px]"
+                  >
+                    <ArrowUp
+                      className={cn("h-2.5 w-2.5 sm:h-3 sm:w-3", arrowFg)}
+                    />
+                  </MacKey>
+                  <MacKey
+                    width={1}
+                    noAspectRatio
+                    keyCode="ArrowDown"
+                    style={{ flex: 1 }}
+                    className="!min-h-0 items-center justify-center p-0 !rounded-[4px]"
+                  >
+                    <ArrowDown
+                      className={cn("h-2.5 w-2.5 sm:h-3 sm:w-3", arrowFg)}
+                    />
+                  </MacKey>
+                </div>
+                <MacKey width={1} keyCode="ArrowRight" className="h-full">
+                  <ArrowRight
+                    className={cn("h-3.5 w-3.5 sm:h-4 sm:w-4", arrowFg)}
                   />
                 </MacKey>
               </div>
-              <MacKey width={1} keyCode="ArrowRight" className="h-full">
-                <ArrowRight
-                  className={cn("h-3.5 w-3.5 sm:h-4 sm:w-4", arrowFg)}
-                />
-              </MacKey>
-            </div>
-          </Row>
-        </KeyboardViewportFit>
+            </Row>
+          </KeyboardViewportFit>
         )}
       </KeyboardContext.Provider>
     </KeyboardAppearanceContext.Provider>
@@ -1106,8 +1070,8 @@ export function MacKey({
   const faceClassName = cn(
     "group relative flex h-full w-full min-w-0 select-none flex-col items-center justify-center overflow-hidden rounded-[4px]",
     isDark
-      ? "border border-white/[0.05] bg-[#121212] text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.05),inset_0_-1px_0_rgba(0,0,0,0.65),0_1px_0_rgba(0,0,0,0.4)]"
-      : "border border-black/[0.07] bg-[#F4F4F6] text-[#6E6E73] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,0,0,0.06),0_0.5px_1px_rgba(0,0,0,0.06)]",
+      ? "border border-white/[0.05] bg-gradient-to-b from-[#171717] to-[#0f0f0f] text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),inset_0_-1px_0_rgba(0,0,0,0.7),0_1px_0_rgba(0,0,0,0.45)]"
+      : "border border-black/[0.07] bg-gradient-to-b from-[#FBFBFC] to-[#EFEFF2] text-[#6E6E73] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(0,0,0,0.06),0_0.5px_1px_rgba(0,0,0,0.08)]",
     isActive &&
       (isDark
         ? "translate-y-px scale-[0.99] border-white/[0.04] bg-[#0a0a0a] shadow-[inset_0_2px_3px_rgba(0,0,0,0.6)]"

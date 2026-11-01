@@ -4,14 +4,14 @@ import { GithubLogo } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useTheme } from "next-themes";
 import * as React from "react";
-import { GithubCalendar } from "@/components/ui/github-calendar";
-import { MacKeyboard } from "@/components/ui/mac-keyboard";
-import { useThemeToggle } from "@/components/ui/skiper-ui/skiper26";
 import { DotmSquare3 } from "@/components/ui/dotm-square-3";
 import { DotmSquare4 } from "@/components/ui/dotm-square-4";
 import { DotmSquare5 } from "@/components/ui/dotm-square-5";
 import { DotmSquare11 } from "@/components/ui/dotm-square-11";
 import { DotmSquare12 } from "@/components/ui/dotm-square-12";
+import { GithubCalendar } from "@/components/ui/github-calendar";
+import { MacKeyboard } from "@/components/ui/mac-keyboard";
+import { useThemeToggle } from "@/components/ui/skiper-ui/skiper26";
 import { cn } from "@/lib/utils";
 
 const DOT_COLORS = ["currentColor", "#7dd3fc", "#f43f5e", "#d9f99d"];
@@ -38,6 +38,7 @@ function InteractiveDotMatrix() {
   return (
     <div className="mt-8 flex items-center gap-4">
       <button
+        type="button"
         onClick={handleClick}
         className="group relative flex items-center gap-4 rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         title="Tap to change matrix & color"
@@ -64,28 +65,41 @@ function InteractiveDotMatrix() {
 type Work = {
   title: string;
   description: string;
-  githubHref: string;
+  /** Optional—cards without a public repo only link to the live app. */
+  githubHref?: string;
   demoHref?: string;
-  /** Preview image path under `public`, e.g. `works/hello-space.webp`. Falls back to a shared placeholder. */
+  /** Preview image path under `public`, e.g. `works/plink.png`. Falls back to a shared placeholder. */
   imageSrc?: string;
 };
 
 const works: Work[] = [
   {
-    title: "Hello Space",
+    title: "Plink",
     description:
-      "Spatial layouts and interface experiments—playing with depth, motion, and structure in the browser.",
-    githubHref: "https://github.com/dinesh-kondapalli/hello-space",
-    demoHref: "https://hellooo-space.vercel.app/",
-    imageSrc: "/works/hello-space.png",
+      "Pay-as-you-go access to any AI model. Lock PLINK, call the model, and watch unused credit drop back to you.",
+    demoHref: "https://pulse-five-woad.vercel.app/",
+    imageSrc: "/works/plink.png",
   },
   {
-    title: "Betternote",
+    title: "Facet",
     description:
-      "A calm, focused note-taking surface on the web—minimal chrome and quick capture.",
-    githubHref: "https://github.com/dinesh-kondapalli/betternote",
-    demoHref: "https://betternote.vercel.app/",
-    imageSrc: "/better-note.png",
+      "A review workspace that routes your code, docs, or plans to a panel of five specialist agents—logic, risk, security, edge cases, clarity.",
+    demoHref: "https://facet-ivory.vercel.app/app",
+    imageSrc: "/works/facet.png",
+  },
+  {
+    title: "Tailor",
+    description:
+      "Vanity-address token launcher on Solana. Pick an ending, grind the mint address in the browser, and launch in three steps.",
+    demoHref: "https://tailor-black-delta.vercel.app/",
+    imageSrc: "/works/tailor.png",
+  },
+  {
+    title: "Tessera",
+    description:
+      "Dividend protocol dashboard—hold TSR, pick the assets you want paid in, and follow every draw as it settles.",
+    demoHref: "https://tessera-mainnet.vercel.app/",
+    imageSrc: "/works/tessera.png",
   },
   {
     title: "Port Killer",
@@ -102,9 +116,6 @@ const linkClass =
 const sectionShell = "mx-auto w-full max-w-5xl";
 const textColumn = "w-full max-w-lg";
 
-const githubIconClass =
-  "size-5 shrink-0 text-muted-foreground transition-colors hover:text-foreground";
-
 const workCardShell =
   "group/card bg-muted/80 dark:bg-[#1a1a1a] border-border/80 hover:bg-muted dark:hover:bg-[#222222] relative flex h-[280px] cursor-pointer flex-col overflow-hidden rounded-[20px] border p-3 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.04)] transition-[background-color,box-shadow] duration-300 hover:shadow-[0_12px_48px_-12px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)] dark:shadow-[0_8px_40px_-12px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]";
 
@@ -112,27 +123,29 @@ const workThumbWrap =
   "border-border/70 bg-muted/40 dark:bg-black/30 relative min-h-0 w-full flex-1 overflow-hidden rounded-2xl border";
 
 function WorkCard({ work }: { work: Work }) {
-  const primaryHref = work.demoHref ?? work.githubHref;
+  const primaryHref = work.demoHref ?? work.githubHref ?? "#";
   const thumb = work.imageSrc ?? "/works/placeholder.svg";
 
   return (
     <li className="flex justify-center">
       <article className={cn(workCardShell, "w-full max-w-[26rem]")}>
-        <a
-          href={work.githubHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(
-            "absolute top-4 right-4 z-20 flex size-8 items-center justify-center",
-            "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] transition-transform duration-300",
-            "hover:scale-105 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          )}
-          aria-label={`${work.title} on GitHub`}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <GithubLogo className="size-[18px]" weight="fill" aria-hidden />
-          <span className="sr-only">GitHub</span>
-        </a>
+        {work.githubHref && (
+          <a
+            href={work.githubHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              "absolute top-4 right-4 z-20 flex size-8 items-center justify-center",
+              "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] transition-transform duration-300",
+              "hover:scale-105 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            )}
+            aria-label={`${work.title} on GitHub`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <GithubLogo className="size-[18px]" weight="fill" aria-hidden />
+            <span className="sr-only">GitHub</span>
+          </a>
+        )}
 
         <a
           href={primaryHref}
@@ -228,10 +241,11 @@ export function PortfolioContent() {
                 Software engineer. Interfaces, tools, and the space between.
               </p>
               <p className="mt-6 text-muted-foreground text-sm leading-relaxed sm:text-base">
-                I design and build web products, mostly with React and Next.js,
-                with attention to interaction, performance, and maintainable UI.
-                I also ship cross platform tooling when the problem calls for
-                it.
+                Currently a software engineer at A.P. Moller - Maersk, where
+                I&apos;ve spent the past year building web products with React
+                and Next.js—with attention to interaction, performance, and
+                maintainable UI. I also ship cross platform tooling when the
+                problem calls for it.
               </p>
               <nav
                 className="mt-10 flex flex-wrap gap-x-6 gap-y-2"
@@ -239,7 +253,7 @@ export function PortfolioContent() {
               >
                 <a
                   className={linkClass}
-                  href="https://github.com/dinesh-kondapalli"
+                  href="https://github.com/kdinesh24"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -261,12 +275,20 @@ export function PortfolioContent() {
                 >
                   Email
                 </a>
+                <a
+                  className={linkClass}
+                  href="/Dinesh-Kondapalli-CV.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  CV
+                </a>
               </nav>
               <InteractiveDotMatrix />
             </div>
             <div className="mt-10 w-full min-w-0 pb-1">
               <GithubCalendar
-                username="dinesh-kondapalli"
+                username="kdinesh24"
                 colorSchema="gray"
                 fullWidth
                 className="w-full min-w-0 max-w-full bg-transparent p-0"
@@ -288,13 +310,13 @@ export function PortfolioContent() {
                 Works
               </h2>
               <p className="mt-2 text-muted-foreground text-xs sm:text-sm">
-                Selected projects—open the card for the live app or repo; GitHub
-                is always one click on the badge.
+                Selected projects—open a card for the live app. Where a public
+                repo exists, GitHub is one click on the badge.
               </p>
             </div>
             <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {works.map((w) => (
-                <WorkCard key={w.githubHref} work={w} />
+                <WorkCard key={w.title} work={w} />
               ))}
             </ul>
           </div>

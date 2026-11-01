@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dinesh Kondapalli — CV</title>
+<style>
+  @page { size: A4; margin: 10mm 13mm 10mm 13mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #111; font-size: 9.5pt; line-height: 1.32;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  a { color: #1a56db; text-decoration: none; }
+  h1 { font-size: 19pt; letter-spacing: 0.02em; margin: 0 0 2px; font-weight: 700; }
+  .role { font-size: 10.5pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #333; margin: 0 0 6px; }
+  .links { font-size: 9.6pt; color: #444; margin-bottom: 10px; }
+  .links a + a::before, .links span + a::before { content: "  |  "; color: #999; }
+  .summary { margin: 0 0 4px; color: #222; }
+  h2 { font-size: 10.5pt; letter-spacing: 0.06em; text-transform: uppercase; margin: 9px 0 5px; padding-top: 6px; border-top: 1px solid #c9c9c9; font-weight: 700; }
+  .item { margin-bottom: 6px; }
+  .item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .item-title { font-weight: 700; }
+  .item-title .sub { font-weight: 400; color: #333; }
+  .item-meta { color: #555; font-size: 9.4pt; white-space: nowrap; }
+  ul { margin: 3px 0 0; padding-left: 14px; }
+  li { margin: 1px 0; }
+  .skills p { margin: 2px 0; }
+  .skills b { display: inline-block; min-width: 108px; }
+</style>
+</head>
+<body>
+  <h1>DINESH KONDAPALLI</h1>
+  <p class="role">Software Engineer · Full-Stack</p>
+  <p class="links">
+    <a href="mailto:dinesh.1124k@gmail.com">dinesh.1124k@gmail.com</a><a href="https://www.linkedin.com/in/kdinesh24/">LinkedIn</a><a href="https://github.com/kdinesh24">GitHub</a><a href="https://k-dinesh.vercel.app/">Portfolio</a>
+  </p>
+  <p class="summary">Full-stack engineer focused on web products and developer tooling. A year at A.P. Moller - Maersk building React and Next.js applications, plus a record of shipping polished apps with fast navigation and sub-100&nbsp;ms interactions.</p>
+
+  <h2>Experience</h2>
+  <div class="item">
+    <div class="item-head">
+      <div class="item-title">A.P. Moller - Maersk <span class="sub">— Software Engineer</span></div>
+      <div class="item-meta">2025 – 2026 · 1 year</div>
+    </div>
+    <ul>
+      <li>Worked on customer-facing web products built with React, Next.js, and TypeScript, owning features from design hand-off to production release.</li>
+      <li>Improved interaction performance and load times across shared UI and contributed reusable design-system components.</li>
+      <li>Collaborated with product, design, and backend engineers in an agile team; reviewed code, wrote tests, and maintained CI/CD pipelines on GitHub Actions.</li>
+    </ul>
+  </div>
+
+  <h2>Projects</h2>
+  <div class="item">
+    <div class="item-head">
+      <div class="item-title">Plink <span class="sub">— Pay-as-you-go AI credits</span></div>
+      <div class="item-meta">2026 · <a href="https://pulse-five-woad.vercel.app/">Live</a></div>
+    </div>
+    <ul>
+      <li>Built a Next.js app that lets users lock PLINK credits, call any AI model through a single gateway, and get unused credit returned automatically.</li>
+      <li>Designed an interactive plinko-style demo with live multiplier outcomes to explain the pricing model visually.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <div class="item-head">
+      <div class="item-title">Facet <span class="sub">— Multi-agent review workspace</span></div>
+      <div class="item-meta">2026 · <a href="https://facet-ivory.vercel.app/app">Live</a></div>
+    </div>
+    <ul>
+      <li>Shipped a review tool that routes pasted code, documents, or plans to a panel of five specialist AI reviewers (logic, risk, security, edge cases, clarity).</li>
+      <li>Implemented a zero-model-call smart router that classifies material by type and size and selects specialists before any LLM request is made.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <div class="item-head">
+      <div class="item-title">Tailor <span class="sub">— Vanity-address token launcher on Solana</span></div>
+      <div class="item-meta">2026 · <a href="https://tailor-black-delta.vercel.app/">Live</a></div>
+    </div>
+    <ul>
+      <li>Built a three-step launch flow where users pick a custom mint-address suffix, grind for a matching keypair in the browser via Web Workers, and deploy the token.</li>
+      <li>Added live difficulty estimates, local persistence of found addresses, and wallet-adapter integration.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <div class="item-head">
+      <div class="item-title">Tessera <span class="sub">— Dividend protocol dashboard</span></div>
+      <div class="item-meta">2026 · <a href="https://tessera-mainnet.vercel.app/">Live</a></div>
+    </div>
+    <ul>
+      <li>Built the landing and app experience for a dividend protocol: holders choose payout assets, track draws, and follow a live countdown to the next distribution.</li>
+      <li>Built an animated tile-matrix hero plus stats and portfolio views with responsive, accessible components.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <div class="item-head">
+      <div class="item-title">Port Killer <span class="sub">— Open-source developer tool</span></div>
+      <div class="item-meta">2025 · <a href="https://github.com/productdevbook/port-killer">GitHub</a></div>
+    </div>
+    <ul>
+      <li>Contributed to the open-source utility for finding and freeing processes on stuck dev ports; built and shipped the Windows version.</li>
+    </ul>
+  </div>
+
+  <h2>Technical Skills</h2>
+  <div class="skills">
+    <p><b>Languages</b> TypeScript, JavaScript, Python</p>
+    <p><b>Frontend</b> React, Next.js, Tailwind CSS, Framer Motion, Astro</p>
+    <p><b>Backend</b> Node.js, Express.js, REST APIs, Prisma ORM</p>
+    <p><b>Databases</b> PostgreSQL, MongoDB</p>
+    <p><b>Web3</b> Solana (wallet adapters, token launches)</p>
+    <p><b>Cloud &amp; DevOps</b> Vercel, Git, GitHub Actions, CI/CD pipelines</p>
+  </div>
+
+  <h2>Education</h2>
+  <div class="item">
+    <div class="item-head">
+      <div class="item-title">B.Tech, Computer Science <span class="sub">— Lovely Professional University</span></div>
+    </div>
+    <div>Kalvium UG program in CS (Software Product Engineering) · Jalandhar, Punjab</div>
+  </div>
+
+  <h2>Achievements &amp; Leadership</h2>
+  <div class="item">
+    <div class="item-head">
+      <div class="item-title">Web-Estan Hackathon Finalist</div>
+      <div class="item-meta">January 2025</div>
+    </div>
+    <ul>
+      <li>Led a 4-member team to build a food-waste management platform connecting restaurants with NGOs in real time.</li>
+      <li>Built live geolocation with the Google Maps API and OAuth-based, role-aware access for donors and NGOs.</li>
+    </ul>
+  </div>
+</body>
+</html>

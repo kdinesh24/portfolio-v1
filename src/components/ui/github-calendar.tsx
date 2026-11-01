@@ -21,6 +21,59 @@ interface GithubContributionData {
   totalContributions: number;
 }
 
+/** Shape returned by https://github-contributions-api.jogruber.de/v4/:user?y=last */
+interface JogruberResponse {
+  total: Record<string, number>;
+  contributions: { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 }[];
+}
+
+const LEVELS: ContributionDay["contributionLevel"][] = [
+  "NONE",
+  "FIRST_QUARTILE",
+  "SECOND_QUARTILE",
+  "THIRD_QUARTILE",
+  "FOURTH_QUARTILE",
+];
+
+/** Group the flat day list into Sunday-first week columns. */
+function toContributionData(res: JogruberResponse): GithubContributionData {
+  const days = [...res.contributions].sort((a, b) =>
+    a.date.localeCompare(b.date),
+  );
+  const weeks: ContributionDay[][] = [];
+  let week: ContributionDay[] = [];
+  for (const d of days) {
+    const dow = new Date(`${d.date}T00:00:00Z`).getUTCDay();
+    if (dow === 0 && week.length > 0) {
+      weeks.push(week);
+      week = [];
+    }
+    // Pad the first partial week so every column lines up Sunday → Saturday.
+    if (weeks.length === 0 && week.length === 0) {
+      for (let i = 0; i < dow; i++) {
+        week.push({
+          date: `pad-${i}`,
+          contributionCount: -1,
+          contributionLevel: "NONE",
+          color: "",
+        });
+      }
+    }
+    week.push({
+      date: d.date,
+      contributionCount: d.count,
+      contributionLevel: LEVELS[d.level] ?? "NONE",
+      color: "",
+    });
+  }
+  if (week.length > 0) weeks.push(week);
+  const totalContributions = Object.values(res.total ?? {}).reduce(
+    (sum, n) => sum + n,
+    0,
+  );
+  return { contributions: weeks, totalContributions };
+}
+
 interface GithubCalendarProps {
   username: string;
   variant?: "default" | "city-lights" | "minimal";
@@ -124,27 +177,32 @@ export function GithubCalendar({
   const gridRef = React.useRef<HTMLFieldSetElement>(null);
 
   React.useEffect(() => {
+    const controller = new AbortController();
     const fetchData = async () => {
       try {
         setLoading(true);
+        setError(null);
         const response = await fetch(
-          `https://github-contributions-api.deno.dev/${username}.json`,
+          `https://github-contributions-api.jogruber.de/v4/${username}?y=last`,
+          { signal: controller.signal },
         );
         if (!response.ok) {
           throw new Error("Failed to fetch GitHub data");
         }
-        const jsonData = await response.json();
-        setData(jsonData);
+        const jsonData = (await response.json()) as JogruberResponse;
+        setData(toContributionData(jsonData));
       } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
         setError(err instanceof Error ? err.message : "An error occurred");
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
     if (username) {
       fetchData();
     }
+    return () => controller.abort();
   }, [username]);
 
   if (error) {
@@ -262,6 +320,15 @@ export function GithubCalendar({
             )}
           >
             {week.map((day, dayIndex) => {
+              if (day.contributionCount < 0) {
+                return (
+                  <div
+                    key={day.date}
+                    aria-hidden
+                    className="aspect-square w-full"
+                  />
+                );
+              }
               const isGlowing =
                 variant === "city-lights" && day.contributionCount > 0;
               const isMinimal = variant === "minimal";
