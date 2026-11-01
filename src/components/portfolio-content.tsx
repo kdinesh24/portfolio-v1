@@ -84,14 +84,14 @@ const works: Work[] = [
     title: "Facet",
     description:
       "A review workspace that routes your code, docs, or plans to a panel of five specialist agents—logic, risk, security, edge cases, clarity.",
-    demoHref: "https://facet-ivory.vercel.app/app",
+    demoHref: "https://www.usefacet.io/app",
     imageSrc: "/works/facet.png",
   },
   {
     title: "Tailor",
     description:
       "Vanity-address token launcher on Solana. Pick an ending, grind the mint address in the browser, and launch in three steps.",
-    demoHref: "https://tailor-black-delta.vercel.app/",
+    demoHref: "https://www.tailor.best/",
     imageSrc: "/works/tailor.png",
   },
   {
