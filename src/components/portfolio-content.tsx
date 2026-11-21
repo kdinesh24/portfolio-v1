@@ -4,15 +4,29 @@ import { GithubLogo } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useTheme } from "next-themes";
 import * as React from "react";
+import { DeskComputer } from "@/components/desk-computer";
 import { DotmSquare3 } from "@/components/ui/dotm-square-3";
 import { DotmSquare4 } from "@/components/ui/dotm-square-4";
 import { DotmSquare5 } from "@/components/ui/dotm-square-5";
 import { DotmSquare11 } from "@/components/ui/dotm-square-11";
 import { DotmSquare12 } from "@/components/ui/dotm-square-12";
 import { GithubCalendar } from "@/components/ui/github-calendar";
-import { MacKeyboard } from "@/components/ui/mac-keyboard";
-import { useThemeToggle } from "@/components/ui/skiper-ui/skiper26";
 import { cn } from "@/lib/utils";
+
+/**
+ * Time stop → the page turns to dust → it reassembles. Heavy (three.js), so it
+ * loads only when needed.
+ * Loaded by hand rather than with `next/dynamic`: Suspense throttles reveals by
+ * ~300ms, which made the time stop start noticeably late after pressing Space.
+ */
+type TimeSnapComponent = typeof import("@/components/snap/time-snap").default;
+let timeSnapPromise: Promise<TimeSnapComponent> | null = null;
+const loadTimeSnap = () => {
+  timeSnapPromise ??= import("@/components/snap/time-snap").then(
+    (m) => m.default,
+  );
+  return timeSnapPromise;
+};
 
 const DOT_COLORS = ["currentColor", "#7dd3fc", "#f43f5e", "#d9f99d"];
 
@@ -184,28 +198,22 @@ function WorkCard({ work }: { work: Work }) {
   );
 }
 
-/** Sounds for the on-screen Space / Caps Lock keys (files in `/public`) */
-const INTERACTIVE_KEY_SOUNDS: Partial<Record<string, string>> = {
-  Space: "/star-platinum-part-6-time-stop-sound-effect.mp3",
-  CapsLock: "/thehand.mp3",
-};
+const TIME_STOP_SOUND = "/star-platinum-part-6-time-stop-sound-effect.mp3";
 
 export function PortfolioContent() {
   const { resolvedTheme } = useTheme();
-  const { setCrazyLightTheme, setCrazyDarkTheme } = useThemeToggle({
-    variant: "circle",
-    start: "bottom-center",
-  });
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  const [snapped, setSnapped] = React.useState(false);
 
-  const keyboardSectionRef = React.useRef<HTMLElement>(null);
-  const [keyboardInView, setKeyboardInView] = React.useState(false);
+  const computerSectionRef = React.useRef<HTMLDivElement>(null);
+  const [computerInView, setComputerInView] = React.useState(false);
 
   React.useEffect(() => {
-    const el = keyboardSectionRef.current;
+    const el = computerSectionRef.current;
     if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setKeyboardInView(entry.isIntersecting);
+        setComputerInView(entry.isIntersecting);
       },
       { threshold: 0.25 },
     );
@@ -213,78 +221,117 @@ export function PortfolioContent() {
     return () => observer.disconnect();
   }, []);
 
-  const onSpaceSecret = React.useCallback(() => {
-    if (!keyboardInView) return;
-    if (resolvedTheme !== "light") {
-      setCrazyLightTheme();
-    } else {
-      setCrazyDarkTheme();
+  // warm up the three.js chunk once the computer is on screen
+  const [TimeSnap, setTimeSnap] = React.useState<TimeSnapComponent | null>(
+    null,
+  );
+  const ensureTimeSnap = React.useCallback(() => {
+    if (TimeSnap) return;
+    loadTimeSnap()
+      .then((C) => setTimeSnap(() => C))
+      .catch(() => {
+        timeSnapPromise = null;
+      });
+  }, [TimeSnap]);
+  React.useEffect(() => {
+    if (computerInView) ensureTimeSnap();
+  }, [computerInView, ensureTimeSnap]);
+
+  /** Typing the secret word on the desk computer stops time */
+  const onSecret = React.useCallback(() => {
+    if (snapped) return;
+    try {
+      const a = new Audio(TIME_STOP_SOUND);
+      a.volume = 0.42;
+      void a.play().catch(() => {});
+    } catch {
+      /* ignore */
     }
-  }, [keyboardInView, resolvedTheme, setCrazyLightTheme, setCrazyDarkTheme]);
+    ensureTimeSnap();
+    setSnapped(true);
+  }, [snapped, ensureTimeSnap]);
+
+  const onSnapExit = React.useCallback(() => setSnapped(false), []);
 
   return (
     <div className="relative isolate min-h-dvh text-foreground">
-      <div className="relative z-10">
+      {snapped && TimeSnap && (
+        <TimeSnap
+          targetRef={contentRef}
+          originRef={computerSectionRef}
+          dark={resolvedTheme !== "light"}
+          onExit={onSnapExit}
+        />
+      )}
+      <div ref={contentRef} className="relative z-10">
         <section
-          className="px-4 pt-20 pb-16 sm:px-8 md:px-12"
+          className="flex flex-col items-center px-4 pt-20 pb-16 sm:px-8 md:px-12"
           aria-labelledby="hero-heading"
         >
           <div className={sectionShell}>
-            <div className={textColumn}>
-              <h1
-                id="hero-heading"
-                className="font-medium text-3xl tracking-tight sm:text-4xl"
+            <div className="grid items-start gap-x-10 gap-y-12 md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_19.5rem]">
+              <div className={textColumn}>
+                <h1
+                  id="hero-heading"
+                  className="font-medium text-3xl tracking-tight sm:text-4xl"
+                >
+                  Dinesh
+                </h1>
+                <p className="mt-3 text-muted-foreground text-sm leading-relaxed sm:text-base">
+                  Software engineer. Interfaces, tools, and the space between.
+                </p>
+                <p className="mt-6 text-muted-foreground text-sm leading-relaxed sm:text-base">
+                  Currently a software engineer at A.P. Moller - Maersk, where
+                  I&apos;ve spent the past year building web products with React
+                  and Next.js—with attention to interaction, performance, and
+                  maintainable UI. I also ship cross platform tooling when the
+                  problem calls for it.
+                </p>
+                <nav
+                  className="mt-10 flex flex-wrap gap-x-6 gap-y-2"
+                  aria-label="Social links"
+                >
+                  <a
+                    className={linkClass}
+                    href="https://github.com/kdinesh24"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub
+                  </a>
+                  <a
+                    className={linkClass}
+                    href="https://www.linkedin.com/in/kdinesh24/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    LinkedIn
+                  </a>
+                  <a
+                    className={linkClass}
+                    href="mailto:dinesh.1124k@gmail.com"
+                    title="dinesh.1124k@gmail.com"
+                    aria-label="Send email to dinesh.1124k@gmail.com"
+                  >
+                    Email
+                  </a>
+                  <a
+                    className={linkClass}
+                    href="/Dinesh-Kondapalli-CV.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    CV
+                  </a>
+                </nav>
+                <InteractiveDotMatrix />
+              </div>
+              <div
+                ref={computerSectionRef}
+                className="mx-auto w-full max-w-[18rem] md:mx-0 md:max-w-none"
               >
-                Dinesh
-              </h1>
-              <p className="mt-3 text-muted-foreground text-sm leading-relaxed sm:text-base">
-                Software engineer. Interfaces, tools, and the space between.
-              </p>
-              <p className="mt-6 text-muted-foreground text-sm leading-relaxed sm:text-base">
-                Currently a software engineer at A.P. Moller - Maersk, where
-                I&apos;ve spent the past year building web products with React
-                and Next.js—with attention to interaction, performance, and
-                maintainable UI. I also ship cross platform tooling when the
-                problem calls for it.
-              </p>
-              <nav
-                className="mt-10 flex flex-wrap gap-x-6 gap-y-2"
-                aria-label="Social links"
-              >
-                <a
-                  className={linkClass}
-                  href="https://github.com/kdinesh24"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  GitHub
-                </a>
-                <a
-                  className={linkClass}
-                  href="https://www.linkedin.com/in/kdinesh24/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  LinkedIn
-                </a>
-                <a
-                  className={linkClass}
-                  href="mailto:dinesh.1124k@gmail.com"
-                  title="dinesh.1124k@gmail.com"
-                  aria-label="Send email to dinesh.1124k@gmail.com"
-                >
-                  Email
-                </a>
-                <a
-                  className={linkClass}
-                  href="/Dinesh-Kondapalli-CV.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  CV
-                </a>
-              </nav>
-              <InteractiveDotMatrix />
+                <DeskComputer onSecret={onSecret} disabled={snapped} />
+              </div>
             </div>
             <div className="mt-10 w-full min-w-0 pb-1">
               <GithubCalendar
@@ -298,7 +345,7 @@ export function PortfolioContent() {
         </section>
 
         <section
-          className="px-4 py-20 sm:px-8 md:px-12"
+          className="flex flex-col items-center px-4 py-20 sm:px-8 md:px-12"
           aria-labelledby="works-heading"
         >
           <div className={`${sectionShell} flex flex-col gap-10`}>
@@ -319,34 +366,6 @@ export function PortfolioContent() {
                 <WorkCard key={w.title} work={w} />
               ))}
             </ul>
-          </div>
-        </section>
-
-        <section
-          ref={keyboardSectionRef}
-          className="px-4 py-20 sm:px-8 md:px-12"
-          aria-labelledby="interactive-keys-heading"
-        >
-          <div className={`${sectionShell} flex flex-col gap-8`}>
-            <div className={textColumn}>
-              <h2
-                id="interactive-keys-heading"
-                className="font-medium text-lg tracking-tight"
-              >
-                Interactive keys
-              </h2>
-              <p className="mt-2 text-muted-foreground text-xs sm:text-sm">
-                Press keys or click Space and Caps Lock—the layout lights up and
-                plays sound.
-              </p>
-            </div>
-            <div className="w-full min-w-0 pb-2">
-              <MacKeyboard
-                soundSrc=""
-                keySoundMap={INTERACTIVE_KEY_SOUNDS}
-                onSpacePress={onSpaceSecret}
-              />
-            </div>
           </div>
         </section>
       </div>
