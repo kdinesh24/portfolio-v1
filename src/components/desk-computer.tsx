@@ -530,7 +530,7 @@ export function DeskComputer({
         {/* ---- the screen: always a dark tube, whatever the page theme */}
         <div
           data-screen
-          className="dark absolute overflow-hidden rounded-[4.2%/5.6%] bg-[#0b0b0b]"
+          className="dark group/screen absolute overflow-hidden rounded-[4.2%/5.6%] bg-[#0b0b0b]"
           style={{
             left: pct(SCREEN.x, VW),
             top: pct(SCREEN.y, VH),
@@ -570,7 +570,7 @@ export function DeskComputer({
               )}
               inert={booting}
             >
-              <div className="flex items-center justify-between bg-black/45 px-2 py-[3px] text-[8px] text-white/90 tracking-[0.2em] backdrop-blur-[2px]">
+              <div className="relative z-10 flex items-center justify-between bg-black/45 px-2 py-[3px] text-[8px] text-white/90 tracking-[0.2em] opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover/screen:opacity-100">
                 <span>DK-128</span>
                 <span className="text-white/60 uppercase">
                   {WALLPAPERS[wall].name}
