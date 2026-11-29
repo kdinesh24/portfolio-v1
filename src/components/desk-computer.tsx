@@ -2,29 +2,23 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { Echo } from "./arcade/echo";
-import { Noughts } from "./arcade/noughts";
-import { Pairs } from "./arcade/pairs";
-import { Reflex } from "./arcade/reflex";
-import { Sprint } from "./arcade/sprint";
-import { ArcadeExit } from "./arcade/tile";
-import { Trail } from "./arcade/trail";
 
 /**
  * Fig 1 — an early all-in-one desktop computer, drawn head-on, with a keyboard
- * on a coiled cable. Its screen is a tiny arcade: pick a game with the mouse
- * or the number keys and play it right there. Your own keyboard lights up the
- * drawn one, and anything you type at the menu lands on the prompt line.
+ * on a coiled cable. It boots when the page loads (and whenever you switch it
+ * back on) into a small desktop with a handful of wallpapers to pick from.
+ * Your own keyboard lights up the drawn one, and what you type shows on screen.
  */
 
-const GAMES = [
-  { id: "reflex", name: "Reflex", kind: "reaction", Game: Reflex },
-  { id: "pairs", name: "Pairs", kind: "memory", Game: Pairs },
-  { id: "trail", name: "Trail", kind: "steering", Game: Trail },
-  { id: "sprint", name: "Sprint", kind: "typing", Game: Sprint },
-  { id: "echo", name: "Echo", kind: "sequence", Game: Echo },
-  { id: "noughts", name: "Noughts", kind: "vs cpu", Game: Noughts },
+const WALLPAPERS = [
+  { id: "helmet", name: "Helmet", src: "/wallpapers/wallpaper-1.jpg" },
+  { id: "imperator", name: "Imperator", src: "/wallpapers/wallpaper-2.jpg" },
+  { id: "harbour", name: "Harbour", src: "/wallpapers/wallpaper-3.jpg" },
+  { id: "olympus", name: "Olympus", src: "/wallpapers/wallpaper-4.jpg" },
 ];
+const WALLPAPER_KEY = "desk:wallpaper";
+/** How long the boot sequence runs before the desktop appears */
+const BOOT_MS = 2100;
 
 // ------------------------------------------------------------------ drawing
 
@@ -190,8 +184,11 @@ export function DeskComputer({
 }: Props) {
   const rootRef = React.useRef<HTMLElement>(null);
   const [on, setOn] = React.useState(true);
-  const [game, setGame] = React.useState<string | null>(null);
-  const [sel, setSel] = React.useState(0);
+  const [booting, setBooting] = React.useState(true);
+  /** Bumped on every power-on so the boot animation replays */
+  const [bootId, setBootId] = React.useState(0);
+  const [wall, setWall] = React.useState(0);
+  const [clock, setClock] = React.useState("");
   const [text, setText] = React.useState("");
   const textRef = React.useRef("");
   const [lastKey, setLastKey] = React.useState<string | null>(null);
@@ -226,14 +223,65 @@ export function DeskComputer({
     };
   }, []);
 
-  const exit = React.useCallback(() => setGame(null), []);
+  // boot → desktop
+  React.useEffect(() => {
+    if (!on) return;
+    void bootId;
+    setBooting(true);
+    const id = window.setTimeout(() => setBooting(false), BOOT_MS);
+    return () => window.clearTimeout(id);
+  }, [on, bootId]);
 
-  /** Feed one key into the menu's prompt line */
+  // remember the chosen wallpaper
+  React.useEffect(() => {
+    try {
+      const i = WALLPAPERS.findIndex(
+        (w) => w.id === localStorage.getItem(WALLPAPER_KEY),
+      );
+      if (i >= 0) setWall(i);
+    } catch {
+      /* private mode */
+    }
+  }, []);
+  const pickWall = React.useCallback(
+    (next: number | ((v: number) => number)) => {
+      setWall((prev) => {
+        const raw = typeof next === "function" ? next(prev) : next;
+        const i = (raw + WALLPAPERS.length) % WALLPAPERS.length;
+        try {
+          localStorage.setItem(WALLPAPER_KEY, WALLPAPERS[i].id);
+        } catch {
+          /* ignore */
+        }
+        return i;
+      });
+    },
+    [],
+  );
+
+  // menu-bar clock
+  React.useEffect(() => {
+    const tick = () =>
+      setClock(
+        new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }),
+      );
+    tick();
+    const id = window.setInterval(tick, 15_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const ready = on && !booting;
+
+  /** Feed one key into the desktop's prompt */
   const type = React.useCallback(
     (code: string, char: string | null) => {
-      if (!on || game) return;
-      if (char && /^[1-6]$/.test(char)) {
-        setGame(GAMES[Number(char) - 1].id);
+      if (!ready) return;
+      if (char && /^[1-4]$/.test(char) && !textRef.current) {
+        pickWall(Number(char) - 1);
         return;
       }
       const prev = textRef.current;
@@ -248,7 +296,7 @@ export function DeskComputer({
         window.setTimeout(() => onSecretRef.current?.(), 220);
       }
     },
-    [on, game, secret],
+    [ready, secret, pickWall],
   );
 
   // physical keyboard
@@ -261,31 +309,20 @@ export function DeskComputer({
       const inside = !!active && !!root && root.contains(active);
       // don't react to keys aimed at a link or field elsewhere on the page
       if (active && active !== document.body && !inside) return;
-      if (e.code === "Escape" && game) {
-        setGame(null);
-        return;
-      }
-      // the menu works like an old boot list: arrows to move, Enter to open
-      if (!game && on && (armedRef.current || inside)) {
-        const step = e.code === "ArrowDown" ? 1 : e.code === "ArrowUp" ? -1 : 0;
+      // ← / → flip through the wallpapers while pointing at the machine
+      if (ready && (armedRef.current || inside)) {
+        const step =
+          e.code === "ArrowRight" ? 1 : e.code === "ArrowLeft" ? -1 : 0;
         if (step) {
           e.preventDefault();
-          setSel((v) => (v + step + GAMES.length) % GAMES.length);
-          return;
-        }
-        if (e.code === "Enter" && !textRef.current) {
-          e.preventDefault();
-          setLastKey("return");
-          setGame(GAMES[sel].id);
+          pickWall((v) => v + step);
           return;
         }
       }
       if (!KEY_LABEL.has(e.code)) return;
-      // the drawn keyboard always follows along…
+      // the drawn keyboard always follows along
       setLastKey(KEY_LABEL.get(e.code) ?? e.key);
       setPressed((p) => new Set(p).add(e.code));
-      // …but only the menu's prompt takes the text; games handle their own keys
-      if (game) return;
       const armed =
         armedRef.current ||
         inside ||
@@ -293,7 +330,7 @@ export function DeskComputer({
       // Space / Backspace only count while pointing at the machine or
       // mid-sentence, so the page still scrolls normally otherwise
       if ((e.code === "Space" || e.code === "Backspace") && !armed) return;
-      // let Space / Enter press a focused menu button as usual
+      // let Space / Enter press a focused button as usual
       if (
         active instanceof HTMLButtonElement &&
         (e.code === "Space" || e.code === "Enter")
@@ -302,8 +339,6 @@ export function DeskComputer({
       if (["Space", "Backspace", "Quote", "Slash"].includes(e.code)) {
         e.preventDefault();
       }
-      // a number opens a game — keep that keystroke out of the game itself
-      if (/^[1-6]$/.test(e.key)) e.preventDefault();
       lastTypedRef.current = performance.now();
       if (e.repeat && e.code !== "Backspace") return;
       type(e.code, e.key.length === 1 ? e.key : null);
@@ -325,7 +360,7 @@ export function DeskComputer({
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", blur);
     };
-  }, [disabled, type, game, on, sel]);
+  }, [disabled, type, ready, pickWall]);
 
   // clicking a drawn keycap
   const tap = (k: KeyDef) => {
@@ -350,13 +385,12 @@ export function DeskComputer({
     );
   };
 
-  const Active = GAMES.find((g) => g.id === game);
   const shown = text.slice(-VISIBLE_CHARS);
 
   return (
     <figure
       ref={rootRef}
-      aria-label="A desk computer with a small arcade on its screen"
+      aria-label="A desk computer with a small desktop on its screen"
       onPointerEnter={() => {
         armedRef.current = true;
       }}
@@ -508,61 +542,98 @@ export function DeskComputer({
             height: pct(SCREEN.h, VH),
           }}
         >
+          {/* everything lit lives in here; switching off collapses it like a real tube */}
           <div
+            key={bootId}
             className={cn(
-              "absolute inset-0 select-none bg-[radial-gradient(120%_100%_at_50%_35%,#262626_0%,#131313_60%,#0a0a0a_100%)] text-foreground transition-opacity duration-300",
-              !on && "pointer-events-none opacity-0",
+              "absolute inset-0 select-none text-foreground",
+              on
+                ? "animate-[crt-on_520ms_cubic-bezier(0.2,0.8,0.2,1)_both]"
+                : "pointer-events-none animate-[crt-off_320ms_ease-in_both]",
             )}
             inert={!on}
           >
-            {Active ? (
-              <ArcadeExit.Provider value={exit}>
-                <Active.Game key={Active.id} no="" />
-              </ArcadeExit.Provider>
-            ) : (
-              <div className="flex h-full flex-col px-2 pt-1.5 pb-1 font-mono">
-                <div className="flex items-baseline justify-between px-1 text-[8px] text-muted-foreground uppercase tracking-[0.3em]">
-                  <span>Select a game</span>
-                  <span>↑↓ ⏎</span>
-                </div>
-                <ul className="my-auto flex flex-col">
-                  {GAMES.map((g, i) => (
-                    <li key={g.id}>
-                      <button
-                        type="button"
-                        onClick={() => setGame(g.id)}
-                        onPointerEnter={() => setSel(i)}
-                        onFocus={() => setSel(i)}
-                        className={cn(
-                          "flex w-full items-baseline gap-2 rounded-[3px] px-1.5 py-[2px] text-left text-[9px] leading-[13px] uppercase tracking-widest outline-none",
-                          i === sel
-                            ? "bg-foreground text-background"
-                            : "text-foreground/85",
-                        )}
-                      >
-                        <span className="opacity-60">{i + 1}</span>
-                        <span>{g.name}</span>
-                        <span
-                          aria-hidden="true"
-                          className="mb-[3px] flex-1 self-end border-current border-b border-dotted opacity-30"
-                        />
-                        <span className="text-[8px] opacity-60">{g.kind}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <p className="flex items-center whitespace-pre px-1 text-[8px] tracking-wider">
-                  <span
-                    className={
-                      text ? "text-foreground" : "text-muted-foreground"
-                    }
-                  >
-                    {text ? `> ${shown}` : `> or type ${secret}`}
-                  </span>
-                  <span className="ml-0.5 inline-block h-2 w-1 animate-pulse bg-foreground/80" />
-                </p>
+            {/* wallpapers, stacked so changing one is a cross-fade */}
+            {WALLPAPERS.map((w, i) => (
+              <div
+                key={w.id}
+                aria-hidden="true"
+                className={cn(
+                  "absolute inset-0 bg-center bg-cover transition-[opacity,transform] duration-700 ease-out",
+                  i === wall ? "scale-100 opacity-100" : "scale-110 opacity-0",
+                )}
+                style={{ backgroundImage: `url(${w.src})` }}
+              />
+            ))}
+
+            {/* desktop chrome */}
+            <div
+              className={cn(
+                "absolute inset-0 flex flex-col font-mono transition-opacity duration-700",
+                booting ? "opacity-0" : "opacity-100",
+              )}
+              inert={booting}
+            >
+              <div className="flex items-center justify-between bg-black/45 px-2 py-[3px] text-[8px] text-white/90 tracking-[0.2em] backdrop-blur-[2px]">
+                <span>DK-128</span>
+                <span className="text-white/60 uppercase">
+                  {WALLPAPERS[wall].name}
+                </span>
+                <span className="tabular-nums">{clock}</span>
               </div>
-            )}
+
+              {text && (
+                <p className="mx-auto mt-auto mb-1 flex max-w-[90%] items-center whitespace-pre rounded bg-black/55 px-1.5 py-0.5 text-[8px] text-white tracking-wider backdrop-blur-[2px]">
+                  {`> ${shown}`}
+                  <span className="ml-0.5 inline-block h-2 w-1 animate-pulse bg-white/80" />
+                </p>
+              )}
+
+              {/* wallpaper picker */}
+              <div
+                className={cn(
+                  "mx-auto mb-1.5 flex items-center gap-1 rounded-md bg-black/50 p-1 backdrop-blur-[2px]",
+                  !text && "mt-auto",
+                )}
+              >
+                {WALLPAPERS.map((w, i) => (
+                  <button
+                    key={w.id}
+                    type="button"
+                    onClick={() => pickWall(i)}
+                    aria-label={`${w.name} wallpaper`}
+                    aria-pressed={i === wall}
+                    title={w.name}
+                    className={cn(
+                      "h-[18px] w-7 rounded-[3px] bg-center bg-cover outline-none ring-1 transition-all duration-200 hover:scale-110 focus-visible:ring-2 focus-visible:ring-white",
+                      i === wall
+                        ? "ring-2 ring-white"
+                        : "opacity-75 ring-white/25 hover:opacity-100",
+                    )}
+                    style={{ backgroundImage: `url(${w.src})` }}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* boot sequence, on top until the desktop is ready */}
+            <div
+              aria-hidden={!booting}
+              className={cn(
+                "absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[#070707] font-mono transition-opacity duration-700",
+                booting ? "opacity-100" : "pointer-events-none opacity-0",
+              )}
+            >
+              <span className="animate-[boot-fade_500ms_ease-out_350ms_both] text-[11px] text-white tracking-[0.45em]">
+                DK-128
+              </span>
+              <span className="h-px w-16 overflow-hidden bg-white/15">
+                <span className="block h-full origin-left animate-[boot-bar_1300ms_cubic-bezier(0.65,0,0.35,1)_600ms_both] bg-white" />
+              </span>
+              <span className="animate-[boot-fade_400ms_ease-out_700ms_both] text-[7px] text-white/45 tracking-[0.3em]">
+                STARTING UP
+              </span>
+            </div>
           </div>
           {/* scanlines + glass */}
           <div className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(to_bottom,transparent_0_2px,rgba(0,0,0,0.16)_2px_3px)]" />
@@ -572,7 +643,10 @@ export function DeskComputer({
         {/* power button */}
         <button
           type="button"
-          onClick={() => setOn((v) => !v)}
+          onClick={() => {
+            if (!on) setBootId((v) => v + 1);
+            setOn((v) => !v);
+          }}
           aria-label={on ? "Switch the computer off" : "Switch the computer on"}
           aria-pressed={on}
           className="absolute aspect-square rounded-full border border-[var(--ink)] bg-[var(--recess)] outline-none transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
@@ -594,7 +668,7 @@ export function DeskComputer({
       <figcaption className="mt-3 flex justify-between gap-4 font-mono text-[10px] tracking-widest">
         <span className="text-muted-foreground uppercase">Fig 1</span>
         <span className="whitespace-nowrap text-foreground/70">
-          {on ? "on" : "off"} · {Active ? Active.name.toLowerCase() : "menu"} ·
+          {on ? (booting ? "booting" : "on") : "off"} · {WALLPAPERS[wall].id} ·
           key {lastKey ?? "–"}
         </span>
       </figcaption>

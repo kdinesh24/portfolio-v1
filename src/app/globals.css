@@ -129,3 +129,54 @@
     @apply font-sans;
   }
 }
+
+/* ---- desk computer screen */
+@keyframes crt-on {
+  0% {
+    transform: scale(0.5, 0.006);
+    filter: brightness(4);
+  }
+  45% {
+    transform: scale(1, 0.006);
+    filter: brightness(3);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes crt-off {
+  0% {
+    transform: none;
+    filter: none;
+    opacity: 1;
+  }
+  60% {
+    transform: scale(1, 0.006);
+    filter: brightness(4);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0, 0.006);
+    filter: brightness(4);
+    opacity: 0;
+  }
+}
+@keyframes boot-fade {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes boot-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
