@@ -280,10 +280,6 @@ export function DeskComputer({
   const type = React.useCallback(
     (code: string, char: string | null) => {
       if (!ready) return;
-      if (char && /^[1-4]$/.test(char) && !textRef.current) {
-        pickWall(Number(char) - 1);
-        return;
-      }
       const prev = textRef.current;
       let next = prev;
       if (code === "Backspace") next = prev.slice(0, -1);
@@ -296,7 +292,7 @@ export function DeskComputer({
         window.setTimeout(() => onSecretRef.current?.(), 220);
       }
     },
-    [ready, secret, pickWall],
+    [ready, secret],
   );
 
   // physical keyboard
@@ -589,30 +585,40 @@ export function DeskComputer({
                 </p>
               )}
 
-              {/* wallpaper picker */}
+              {/* wallpaper switcher: two arrows and a row of position dots */}
               <div
                 className={cn(
-                  "mx-auto mb-1.5 flex items-center gap-1 rounded-md bg-black/50 p-1 backdrop-blur-[2px]",
+                  "mx-auto mb-1.5 flex items-center gap-1.5 rounded-full bg-black/50 px-1 py-0.5 text-white backdrop-blur-[2px]",
                   !text && "mt-auto",
                 )}
               >
-                {WALLPAPERS.map((w, i) => (
-                  <button
-                    key={w.id}
-                    type="button"
-                    onClick={() => pickWall(i)}
-                    aria-label={`${w.name} wallpaper`}
-                    aria-pressed={i === wall}
-                    title={w.name}
-                    className={cn(
-                      "h-[18px] w-7 rounded-[3px] bg-center bg-cover outline-none ring-1 transition-all duration-200 hover:scale-110 focus-visible:ring-2 focus-visible:ring-white",
-                      i === wall
-                        ? "ring-2 ring-white"
-                        : "opacity-75 ring-white/25 hover:opacity-100",
-                    )}
-                    style={{ backgroundImage: `url(${w.src})` }}
-                  />
-                ))}
+                <button
+                  type="button"
+                  onClick={() => pickWall((v) => v - 1)}
+                  aria-label="Previous wallpaper"
+                  className="flex size-4 items-center justify-center rounded-full text-[10px] leading-none opacity-70 outline-none transition hover:bg-white/15 hover:opacity-100 focus-visible:bg-white/20"
+                >
+                  ‹
+                </button>
+                <span className="flex items-center gap-1" aria-hidden="true">
+                  {WALLPAPERS.map((w, i) => (
+                    <span
+                      key={w.id}
+                      className={cn(
+                        "h-1 rounded-full bg-white transition-all duration-300",
+                        i === wall ? "w-2.5" : "w-1 opacity-40",
+                      )}
+                    />
+                  ))}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => pickWall((v) => v + 1)}
+                  aria-label="Next wallpaper"
+                  className="flex size-4 items-center justify-center rounded-full text-[10px] leading-none opacity-70 outline-none transition hover:bg-white/15 hover:opacity-100 focus-visible:bg-white/20"
+                >
+                  ›
+                </button>
               </div>
             </div>
 

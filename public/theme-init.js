@@ -1,18 +1,10 @@
+// The site is dark-only: set the class before first paint so nothing flashes.
 (() => {
   try {
     const root = document.documentElement;
-    const stored = localStorage.getItem("theme");
-    root.classList.remove("light", "dark");
-    if (stored === "light" || stored === "dark") {
-      root.classList.add(stored);
-    } else {
-      root.classList.add("dark");
-    }
+    root.classList.remove("light");
+    root.classList.add("dark");
   } catch {
-    try {
-      document.documentElement.classList.add("dark");
-    } catch {
-      /* ignore */
-    }
+    /* ignore */
   }
 })();
