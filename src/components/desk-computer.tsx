@@ -579,46 +579,39 @@ export function DeskComputer({
               </div>
 
               {text && (
-                <p className="mx-auto mt-auto mb-1 flex max-w-[90%] items-center whitespace-pre rounded bg-black/55 px-1.5 py-0.5 text-[8px] text-white tracking-wider backdrop-blur-[2px]">
+                <p className="pointer-events-none relative mx-auto mt-auto mb-1.5 flex max-w-[90%] items-center whitespace-pre rounded bg-black/55 px-1.5 py-0.5 text-[8px] text-white tracking-wider backdrop-blur-[2px]">
                   {`> ${shown}`}
                   <span className="ml-0.5 inline-block h-2 w-1 animate-pulse bg-white/80" />
                 </p>
               )}
 
-              {/* wallpaper switcher: two arrows and a row of position dots */}
-              <div
-                className={cn(
-                  "mx-auto mb-1.5 flex items-center gap-1.5 rounded-full bg-black/50 px-1 py-0.5 text-white backdrop-blur-[2px]",
-                  !text && "mt-auto",
-                )}
-              >
-                <button
-                  type="button"
-                  onClick={() => pickWall((v) => v - 1)}
-                  aria-label="Previous wallpaper"
-                  className="flex size-4 items-center justify-center rounded-full text-[10px] leading-none opacity-70 outline-none transition hover:bg-white/15 hover:opacity-100 focus-visible:bg-white/20"
-                >
-                  ‹
-                </button>
-                <span className="flex items-center gap-1" aria-hidden="true">
-                  {WALLPAPERS.map((w, i) => (
-                    <span
-                      key={w.id}
-                      className={cn(
-                        "h-1 rounded-full bg-white transition-all duration-300",
-                        i === wall ? "w-2.5" : "w-1 opacity-40",
-                      )}
-                    />
-                  ))}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => pickWall((v) => v + 1)}
-                  aria-label="Next wallpaper"
-                  className="flex size-4 items-center justify-center rounded-full text-[10px] leading-none opacity-70 outline-none transition hover:bg-white/15 hover:opacity-100 focus-visible:bg-white/20"
-                >
-                  ›
-                </button>
+              {/* wallpaper switcher: click the left or right half of the picture */}
+              <div className="-order-1 absolute inset-x-0 top-[14px] bottom-0 flex">
+                {(
+                  [
+                    ["Previous wallpaper", -1, "‹", "justify-start"],
+                    ["Next wallpaper", 1, "›", "justify-end"],
+                  ] as const
+                ).map(([label, step, glyph, side]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={(e) => {
+                      pickWall((v) => v + step);
+                      // a mouse click shouldn't leave the arrow lit afterwards
+                      if (e.detail > 0) e.currentTarget.blur();
+                    }}
+                    aria-label={label}
+                    className={cn(
+                      "group/nav flex flex-1 items-center px-1.5 outline-none",
+                      side,
+                    )}
+                  >
+                    <span className="flex size-4 items-center justify-center rounded-full bg-black/50 pb-px text-[11px] text-white leading-none opacity-0 backdrop-blur-[2px] transition-opacity duration-200 group-hover/nav:opacity-100 group-focus-visible/nav:opacity-100">
+                      {glyph}
+                    </span>
+                  </button>
+                ))}
               </div>
             </div>
 
