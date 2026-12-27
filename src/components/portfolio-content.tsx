@@ -88,6 +88,13 @@ type Work = {
 
 const works: Work[] = [
   {
+    title: "DYOR",
+    description:
+      "Due diligence for memecoins. Paste a CA, an X post or a site and get a verdict on the story, the launch wallets and the code—with proof for every finding.",
+    demoHref: "https://www.dyor.trading/",
+    imageSrc: "/works/dyor.png",
+  },
+  {
     title: "Plink",
     description:
       "Pay-as-you-go access to any AI model. Lock PLINK, call the model, and watch unused credit drop back to you.",
@@ -107,13 +114,6 @@ const works: Work[] = [
       "Vanity-address token launcher on Solana. Pick an ending, grind the mint address in the browser, and launch in three steps.",
     demoHref: "https://www.tailor.best/",
     imageSrc: "/works/tailor.png",
-  },
-  {
-    title: "Tessera",
-    description:
-      "Dividend protocol dashboard—hold TSR, pick the assets you want paid in, and follow every draw as it settles.",
-    demoHref: "https://tessera-mainnet.vercel.app/",
-    imageSrc: "/works/tessera.png",
   },
   {
     title: "Port Killer",
